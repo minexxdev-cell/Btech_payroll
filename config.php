@@ -1,7 +1,7 @@
 <?php
 
-define('BASE_URL', 	   'http://localhost/payroll/');
-define('REG_URL', 	   'http://localhost/payroll/');
+define('BASE_URL', 	   'https://btech-testp-426415920655.us-central1.run.app/');
+define('REG_URL', 	   'https://btech-testp-426415920655.us-central1.run.app/');
 define('COMPANY_NAME', 'Payroll Management System');
 
 // MySQL Database Details - Use environment variables in production
