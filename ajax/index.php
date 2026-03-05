@@ -738,7 +738,7 @@ function AddNewEmployee() {
 	}
 
 	// Handle photo upload
-	$photoPath = '/photos/default.jpg'; // Default photo
+	$photoPath = 'default.jpg'; // Default photo filename
 	if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
 		$allowed = array('jpg', 'jpeg', 'png', 'gif');
 		$filename = $_FILES['photo']['name'];
@@ -754,7 +754,7 @@ function AddNewEmployee() {
 			$uploadPath = $uploadDir . $newFilename;
 			
 			if (move_uploaded_file($_FILES['photo']['tmp_name'], $uploadPath)) {
-				$photoPath = '/photos/' . $newFilename;
+				$photoPath = $newFilename;
 			}
 		}
 	}
@@ -768,13 +768,13 @@ function AddNewEmployee() {
 		`nationality`, `address`, `city`, `state`, `country`, `email`, `mobile`, 
 		`telephone`, `identity_doc`, `identity_no`, `emp_type`, `joining_date`, 
 		`blood_group`, `designation`, `department`, `pan_no`, `bank_name`, 
-		`account_no`, `ifsc_code`, `pf_account`, `photo`, `emp_password`
+		`account_no`, `ifsc_code`, `pf_account`, `photo`, `emp_password`, `created`
 	) VALUES (
 		'$newCode', '$first_name', '$last_name', '$dob', '$gender', '$merital_status',
 		'$nationality', '$address', '$city', '$state', '$country', '$email', '$mobile',
 		'$telephone', '$identity_doc', '$identity_no', '$emp_type', '$joining_date',
 		'$blood_group', '$designation', '$department', '$pan_no', '$bank_name',
-		'$account_no', '$ifsc_code', '$pf_account', '$photoPath', '$hashedPassword'
+		'$account_no', '$ifsc_code', '$pf_account', '$photoPath', '$hashedPassword', NOW()
 	)";
 
 	$insertEmp = mysqli_query($db, $insertSQL);
@@ -973,7 +973,7 @@ function LoadingPayheads() {
 	$arr = 1 + intval($requestData['start']);
 	while ($row = mysqli_fetch_assoc($query)) {
 		$nestedData = array();
-		$nestedData[] = $arr;
+		$nestedData[] = $row["payhead_id"];
 		$nestedData[] = $row["payhead_name"];
 		$nestedData[] = $row["payhead_desc"];
 		
@@ -1058,13 +1058,36 @@ function DeletePayheadByID() {
 	$result = array();
 	global $db;
 
-	$id = $_POST['id'];
-	$holiSQL = mysqli_query($db, "DELETE FROM `" . DB_PREFIX . "payheads` WHERE `payhead_id` = $id");
-	if ( $holiSQL ) {
+	$id = isset($_POST['id']) ? intval($_POST['id']) : 0;
+	if ($id <= 0) {
+		$result['result'] = 'Invalid payhead id.';
+		$result['code'] = 2;
+		echo json_encode($result);
+		return;
+	}
+
+	mysqli_begin_transaction($db);
+	try {
+		$deleteAssignSQL = mysqli_query($db, "DELETE FROM `" . DB_PREFIX . "pay_structure` WHERE `payhead_id` = $id");
+		if (!$deleteAssignSQL) {
+			throw new Exception(mysqli_error($db));
+		}
+
+		$deleteHeadSQL = mysqli_query($db, "DELETE FROM `" . DB_PREFIX . "payheads` WHERE `payhead_id` = $id");
+		if (!$deleteHeadSQL) {
+			throw new Exception(mysqli_error($db));
+		}
+
+		if (mysqli_affected_rows($db) < 1) {
+			throw new Exception('Payhead record not found.');
+		}
+
+		mysqli_commit($db);
 		$result['result'] = 'Payhead record is successfully deleted.';
 		$result['code'] = 0;
-	} else {
-		$result['result'] = 'Something went wrong, please try again.';
+	} catch (Exception $e) {
+		mysqli_rollback($db);
+		$result['result'] = 'Unable to delete payhead: ' . $e->getMessage();
 		$result['code'] = 1;
 	}
 
@@ -1873,13 +1896,10 @@ function ApproveLeaveApplication() {
 					$message .= '<hr.php>';
 					$message .= '<p>Thank You,<br.php>Wisely Online Services Private Limited<.phpp>';
 					$send = Send_Mail($subject, $message, $empName, $empEmail);
-					if ( $send == 0 ) {
-						$result['code'] = 0;
-						$result['result'] = 'Leave Application is successfully approved. An email notification will be send to the employee.';
-					} else {
-						$result['code'] = 1;
-						$result['result'] = 'Leave Application is not approved, please try again.';
-					}
+					$result['code'] = 0;
+					$result['result'] = ($send == 0)
+						? 'Leave Application is successfully approved. An email notification was sent to the employee.'
+						: 'Leave Application is successfully approved. Email notification could not be sent.';
 				} else {
 					$result['code'] = 2;
 					$result['result'] = 'No such employee found.';
@@ -1927,13 +1947,10 @@ function RejectLeaveApplication() {
 					$message .= '<hr.php>';
 					$message .= '<p>Thank You,<br.php>Wisely Online Services Private Limited<.phpp>';
 					$send = Send_Mail($subject, $message, $empName, $empEmail);
-					if ( $send == 0 ) {
-						$result['code'] = 0;
-						$result['result'] = 'Leave Application is rejected. An email notification will be send to the employee.';
-					} else {
-						$result['code'] = 1;
-						$result['result'] = 'Leave Application is not rejected, please try again.';
-					}
+					$result['code'] = 0;
+					$result['result'] = ($send == 0)
+						? 'Leave Application is rejected. An email notification was sent to the employee.'
+						: 'Leave Application is rejected. Email notification could not be sent.';
 				} else {
 					$result['code'] = 2;
 					$result['result'] = 'No such employee found.';

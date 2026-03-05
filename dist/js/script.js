@@ -1050,6 +1050,9 @@ $('#employees tbody').on('click', '.addSalary', function(e) {
                             z_index: 9999,
                         });
                         leave_table.ajax.reload(null, false);
+                        window.setTimeout(function() {
+                            window.location.reload();
+                        }, 300);
                     } else {
                         $.notify({
                             icon: 'glyphicon glyphicon-remove-circle',
@@ -1063,6 +1066,9 @@ $('#employees tbody').on('click', '.addSalary', function(e) {
                             },
                             z_index: 9999,
                         });
+                        window.setTimeout(function() {
+                            window.location.reload();
+                        }, 300);
                     }
                 }
             });
@@ -1096,6 +1102,9 @@ $('#employees tbody').on('click', '.addSalary', function(e) {
                             z_index: 9999,
                         });
                         leave_table.ajax.reload(null, false);
+                        window.setTimeout(function() {
+                            window.location.reload();
+                        }, 300);
                     } else {
                         $.notify({
                             icon: 'glyphicon glyphicon-remove-circle',
@@ -1109,6 +1118,9 @@ $('#employees tbody').on('click', '.addSalary', function(e) {
                             },
                             z_index: 9999,
                         });
+                        window.setTimeout(function() {
+                            window.location.reload();
+                        }, 300);
                     }
                 }
             });
@@ -1240,6 +1252,9 @@ if ($('#admin-leave-form').length > 0) {
                     if (typeof leave_table !== 'undefined') {
                         leave_table.ajax.reload(null, false);
                     }
+                    window.setTimeout(function() {
+                        window.location.reload();
+                    }, 300);
                     
                     $('#AddLeaveModal').modal('hide');
                 } else {
